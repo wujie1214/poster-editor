@@ -1,0 +1,251 @@
+:root {
+  --bg: #0b1220;
+  --panel: #0f1a2e;
+  --panel2: #0c1528;
+  --text: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.65);
+  --line: rgba(255, 255, 255, 0.14);
+  --accent: #6ea8fe;
+  --accent2: #8a7dff;
+  --danger: #ff4d4f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    "PingFang SC", "Microsoft YaHei";
+  background: radial-gradient(1200px 600px at 20% 0%, rgba(110, 168, 254, 0.25), transparent),
+    radial-gradient(1000px 600px at 90% 20%, rgba(138, 125, 255, 0.18), transparent),
+    var(--bg);
+  color: var(--text);
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(110, 168, 254, 0.85), rgba(138, 125, 255, 0.75));
+  font-weight: 800;
+}
+
+.title {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.subtitle {
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.status-text {
+  color: var(--muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    width: 100%;
+  }
+}
+
+.stage {
+  min-width: 0;
+}
+
+.canvas-wrap {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+.stage-hint {
+  padding: 10px 6px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(15, 26, 46, 0.7);
+  backdrop-filter: blur(8px);
+  padding: 14px;
+  position: sticky;
+  top: 16px;
+}
+
+.panel-section {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 12px;
+  background: rgba(12, 21, 40, 0.65);
+  margin-bottom: 12px;
+}
+
+.panel-section h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.2px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.row-split {
+  justify-content: space-between;
+}
+
+.row-inline {
+  margin: 0;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input,
+.textarea,
+.range {
+  width: 100%;
+}
+
+.input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.textarea {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  outline: none;
+  resize: vertical;
+}
+
+.range {
+  accent-color: var(--accent);
+}
+
+.value {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  min-width: 52px;
+}
+
+.color {
+  width: 44px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: transparent;
+}
+
+.hint,
+.empty {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.btn {
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, rgba(110, 168, 254, 0.95), rgba(138, 125, 255, 0.85));
+  color: #07101f;
+  font-weight: 800;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: transform 0.05s ease-in-out, filter 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(1.05);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(110, 168, 254, 1), rgba(138, 125, 255, 0.95));
+  color: #07101f;
+}
+
+.btn .file-input {
+  display: none;
+}
+
+.btn input[type="file"] {
+  display: none;
+}
+

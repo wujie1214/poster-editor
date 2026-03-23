@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Poster Template Editor（MVP）</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <!--
+      说明：
+      - 这个 MVP 不依赖 Node 构建工具，直接使用 CDN 引入库。
+      - 运行时需要联网加载这些脚本（Tesseract / Fabric）。
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/fabric@5.3.0/dist/fabric.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo">M</div>
+        <div>
+          <div class="title">Poster Template Editor</div>
+          <div class="subtitle">Upload template → OCR editable text → auto-fit → export PNG</div>
+        </div>
+      </div>
+      <div class="status">
+        <span id="statusText" class="status-text">等待模板...</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage">
+        <div class="canvas-wrap">
+          <canvas id="c" width="900" height="600"></canvas>
+        </div>
+        <div class="stage-hint">
+          提示：上传模板后点击“识别文字”，然后在右侧选择文字框/图片框修改内容与样式。
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-section">
+          <h2>模板</h2>
+          <div class="row">
+            <label class="btn">
+              <input id="templateUpload" type="file" accept="image/*" />
+              上传模板图
+            </label>
+            <button id="btnClear" class="btn btn-ghost" type="button">清空</button>
+          </div>
+          <div class="row">
+            <button id="btnOCR" class="btn" type="button" disabled>识别文字（OCR）</button>
+          </div>
+          <div class="row">
+            <div class="label">OCR 语言</div>
+            <select id="ocrLang" class="input">
+              <option value="chi_sim" selected>中文（简体）</option>
+              <option value="chi_tra">中文（繁体）</option>
+              <option value="eng">English</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="label">
+              <input id="ocrAutoMaskBg" type="checkbox" checked />
+              自动遮罩原文字背景（减少重叠）
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>文字编辑</h2>
+          <div class="empty" id="textEmptyHint">选择一个文字框可编辑样式</div>
+
+          <div class="controls" id="textControls" style="display: none;">
+            <div class="row">
+              <div class="label">内容</div>
+              <textarea id="txtContent" class="textarea" rows="3" placeholder="编辑文字..."></textarea>
+            </div>
+            <div class="row">
+              <div class="label">字体</div>
+              <select id="fontFamily" class="input">
+                <option value="Arial" selected>Arial</option>
+                <option value="Helvetica">Helvetica</option>
+                <option value="PingFang SC">PingFang SC</option>
+                <option value="Microsoft YaHei">Microsoft YaHei</option>
+                <option value="STSong">STSong</option>
+              </select>
+            </div>
+            <div class="row">
+              <div class="label">字号</div>
+              <input id="fontSize" class="range" type="range" min="8" max="140" step="1" value="28" />
+              <div class="value" id="fontSizeVal">28</div>
+            </div>
+            <div class="row row-split">
+              <div>
+                <div class="label">颜色</div>
+                <input id="fillColor" class="color" type="color" value="#ffffff" />
+              </div>
+              <div>
+                <div class="label">对齐</div>
+                <select id="textAlign" class="input">
+                  <option value="left" selected>左对齐</option>
+                  <option value="center">居中</option>
+                  <option value="right">右对齐</option>
+                </select>
+              </div>
+            </div>
+            <div class="row row-split">
+              <div>
+                <div class="label">
+                  <input id="enableBg" type="checkbox" />
+                  背景色
+                </div>
+                <input id="bgColor" class="color" type="color" value="#000000" disabled />
+              </div>
+              <div>
+                <div class="label">
+                  <input id="enableStroke" type="checkbox" />
+                  描边
+                </div>
+                <div class="row row-inline">
+                  <input id="strokeWidth" class="range" type="range" min="0" max="20" step="1" value="2" disabled />
+                  <div class="value" id="strokeWidthVal">2</div>
+                </div>
+                <input id="strokeColor" class="color" type="color" value="#000000" disabled />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="label">
+                <input id="autoFit" type="checkbox" checked />
+                自动适配到框体
+              </div>
+            </div>
+
+            <div class="row">
+              <button id="btnApplyText" class="btn btn-primary" type="button">应用到选中框</button>
+            </div>
+            <div class="row">
+              <button id="btnApplyTextStyleAll" class="btn btn-ghost" type="button">
+                应用文字样式到所有文字框
+              </button>
+            </div>
+            <div class="panel-divider" style="height: 1px; background: rgba(255,255,255,0.08); margin: 10px 0;"></div>
+            <div class="row">
+              <div class="label">地址标签列外框颜色</div>
+              <input id="tagAddrBorderColor" class="color" type="color" value="#f6b85c" />
+            </div>
+            <div class="row">
+              <div class="label">外框宽度</div>
+              <input id="tagAddrBorderWidth" class="range" type="range" min="0" max="10" step="0.5" value="2" />
+              <div class="value" id="tagAddrBorderWidthVal">2</div>
+            </div>
+            <div class="row">
+              <button id="btnSetAddrLabelCol" class="btn btn-ghost" type="button">
+                设为地址标签列（取当前选中）
+              </button>
+            </div>
+            <div class="row">
+              <button id="btnApplyAddrLabelBorder" class="btn btn-primary" type="button">
+                应用外框到地址标签列
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>图片占位</h2>
+          <div class="row">
+            <button id="btnGenCandidates" class="btn btn-ghost" type="button" disabled>自动生成候选框</button>
+            <button id="btnConfirmCandidate" class="btn" type="button" disabled>确认所选候选框</button>
+          </div>
+          <div class="row">
+            <div class="hint" id="candidateHint">候选框：0（先完成 OCR，再生成候选框；选中一个候选框后点确认）</div>
+          </div>
+          <div class="row">
+            <button id="btnAddImageBox" class="btn" type="button" disabled>添加图片框</button>
+          </div>
+          <div class="row">
+            <label class="btn btn-ghost">
+              <input id="imageUpload" type="file" accept="image/*" />
+              替换选中图片
+            </label>
+            <button id="btnRemoveImageBox" class="btn btn-ghost" type="button" disabled>删除</button>
+          </div>
+          <div class="row row-split">
+            <div>
+              <div class="label">圆角</div>
+              <div class="row row-inline" style="margin: 0;">
+                <input id="imageRadius" class="range" type="range" min="0" max="60" step="1" value="12" />
+                <div class="value" id="imageRadiusVal">12</div>
+              </div>
+            </div>
+            <div style="min-width: 150px;">
+              <div class="label">裁切模式</div>
+              <select id="imageCropMode" class="input">
+                <option value="cover" selected>cover（铺满）</option>
+                <option value="contain">contain（完整显示）</option>
+                <option value="stretch">stretch（拉伸）</option>
+              </select>
+            </div>
+          </div>
+          <div class="row row-split">
+            <div>
+              <div class="label">边框颜色</div>
+              <input id="imageBorderColor" class="color" type="color" value="#8ab3ff" />
+            </div>
+            <div>
+              <div class="label">边框宽度</div>
+              <div class="row row-inline" style="margin: 0;">
+                <input id="imageBorderWidth" class="range" type="range" min="0" max="10" step="0.5" value="2" />
+                <div class="value" id="imageBorderWidthVal">2</div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btnApplyImageStyleAll" class="btn btn-ghost" type="button" disabled>
+              应用图片框样式到所有图片框
+            </button>
+          </div>
+          <div class="row">
+            <div class="hint">画布上框的大小决定图片显示区域；如需更强剪裁，可在下一版增加“封面裁切/圆角/阴影”。</div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>导出</h2>
+          <div class="row row-split">
+            <div>
+              <div class="label">输出宽度</div>
+              <input id="exportWidth" class="input" type="number" min="1" step="1" value="900" />
+            </div>
+            <div>
+              <div class="label">输出高度</div>
+              <input id="exportHeight" class="input" type="number" min="1" step="1" value="600" />
+            </div>
+          </div>
+          <div class="row row-split">
+            <div>
+              <div class="label">画面适配</div>
+              <select id="exportScaleMode" class="input">
+                <option value="contain" selected>contain（不裁切）</option>
+                <option value="cover">cover（可能裁切）</option>
+                <option value="stretch">stretch（拉伸）</option>
+              </select>
+            </div>
+            <div>
+              <div class="label">导出倍数（清晰度）</div>
+              <input id="exportScale" class="range" type="range" min="1" max="4" step="0.5" value="2" />
+              <div class="value" id="exportScaleVal">2.0x</div>
+            </div>
+          </div>
+          <div class="row">
+            <button id="btnExport" class="btn btn-primary" type="button" disabled>导出 PNG</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+
