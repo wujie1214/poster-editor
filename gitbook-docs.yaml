@@ -1,0 +1,33 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Baola Docs
+  structure:
+    - type: section
+      key: section-1
+      title: Baola（豹拉）产品文档
+      path: baola-docs
+      description: ""
+      default: true
+      children:
+        - type: space
+          key: space-1
+          title: 简体中文
+          path: docs
+          default: true
+          content:
+            directory: ./baola-docs/docs
+            language: zh
+        - type: space
+          key: space-2
+          title: 繁體中文
+          path: untitled
+          content:
+            directory: ./baola-docs/untitled
+            language: yue
+        - type: space
+          key: space-3
+          title: English
+          path: baola-product-documentation
+          content:
+            directory: ./baola-docs/baola-product-documentation
+            language: en
